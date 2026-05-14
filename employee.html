@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --card: #18181f;
+      --border: #2a2a38;
+      --accent: #6c63ff;
+      --accent2: #ff6584;
+      --green: #00d4aa;
+      --text: #e8e8f0;
+      --muted: #7a7a96;
+      --input-bg: #1e1e2a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: var(--accent);
+      border-radius: 9px;
+      display: grid; place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    header span { color: var(--accent); }
+
+    .header-badge {
+      margin-left: auto;
+      background: rgba(108,99,255,.15);
+      color: var(--accent);
+      border: 1px solid rgba(108,99,255,.3);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: .72rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* ── Container ── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px; height: 18px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 13px; }
+
+    label {
+      display: block;
+      font-size: .72rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,99,255,.15);
+    }
+
+    input::placeholder { color: var(--muted); }
+
+    .btn-save {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+      margin-top: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-save:hover { background: #7d75ff; }
+    .btn-save:active { transform: scale(.98); }
+    .btn-save.editing { background: #f59e0b; }
+    .btn-save.editing:hover { background: #fbbf24; }
+
+    .btn-cancel {
+      width: 100%;
+      padding: 11px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-size: .85rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: border-color .2s, color .2s;
+      display: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-cancel.show { display: block; }
+    .btn-cancel:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── Stats ── */
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .stat-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: .68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-top: 2px;
+    }
+
+    /* ── Search ── */
+    .search-row {
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .search-row input { padding-left: 38px; }
+
+    .search-icon {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    /* ── Desktop Table ── */
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      font-family: 'Playfair Display', serif;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(42,42,56,.6);
+      transition: background .15s;
+    }
+
+    tbody tr:hover { background: rgba(108,99,255,.05); }
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody td {
+      padding: 12px;
+      font-size: .85rem;
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .id-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px; height: 26px;
+      background: rgba(108,99,255,.15);
+      color: var(--accent);
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: .75rem;
+    }
+
+    .role-chip {
+      background: rgba(0,212,170,.1);
+      color: var(--green);
+      border: 1px solid rgba(0,212,170,.2);
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: .73rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .salary-text {
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      font-size: .88rem;
+    }
+
+    .actions { display: flex; gap: 7px; }
+
+    .btn-edit, .btn-delete {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: .75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-edit {
+      background: rgba(245,158,11,.15);
+      color: #f59e0b;
+      border: 1px solid rgba(245,158,11,.25);
+    }
+
+    .btn-delete {
+      background: rgba(255,101,132,.12);
+      color: var(--accent2);
+      border: 1px solid rgba(255,101,132,.25);
+    }
+
+    .btn-edit:hover, .btn-delete:hover { opacity: .75; transform: scale(.97); }
+
+    /* ── Mobile Employee Cards ── */
+    .emp-cards { display: none; }
+
+    .emp-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      animation: fadeIn .25s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+
+    .emp-card-left { flex: 1; min-width: 0; }
+
+    .emp-card-num {
+      font-size: .65rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .emp-card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: .98rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .emp-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .emp-card-salary {
+      font-family: 'Playfair Display', serif;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .emp-card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .emp-card-actions .btn-edit,
+    .emp-card-actions .btn-delete {
+      padding: 8px 14px;
+      font-size: .78rem;
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--muted);
+      display: none;
+    }
+
+    .empty-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .empty-state p { font-size: .88rem; }
+
+    /* ── FAB (mobile) ── */
+    .fab {
+      display: none;
+      position: fixed;
+      bottom: 24px; right: 20px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 22px;
+      font-family: 'Playfair Display', serif;
+      font-size: .9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(108,99,255,.45);
+      z-index: 200;
+      align-items: center;
+      gap: 8px;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .2s, transform .1s;
+    }
+
+    .fab:active { transform: scale(.96); }
+
+    /* ── Bottom Sheet Modal (mobile) ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.7);
+      z-index: 300;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 24px 20px 36px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: slideUp .3s ease;
+    }
+
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    .modal-handle {
+      width: 40px; height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 90px; right: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green);
+      color: var(--text);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: .84rem;
+      font-weight: 500;
+      box-shadow: 0 8px 30px rgba(0,0,0,.4);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .3s, transform .3s;
+      pointer-events: none;
+      z-index: 400;
+      max-width: calc(100vw - 32px);
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ══════════════════════════
+       RESPONSIVE
+    ══════════════════════════ */
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body { padding-bottom: 100px; }
+      header { padding: 12px 14px; }
+      header h1 { font-size: .95rem; }
+      .container { padding: 12px; gap: 12px; }
+      .card { padding: 16px; }
+
+      /* Switch table → cards */
+      .table-wrap { display: none; }
+      .emp-cards { display: block; }
+
+      /* Hide desktop form, use modal instead */
+      .form-card { display: none; }
+
+      /* Show FAB */
+      .fab { display: flex; }
+
+      .stat-value { font-size: 1.2rem; }
+      .stat-label { font-size: .63rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">👤</div>
+  <h1>Employee<span>MS</span></h1>
+  <div class="header-badge" id="countBadge">0 Employees</div>
+</header>
+
+<div class="container">
+
+  <!-- Desktop Form -->
+  <div class="card form-card">
+    <div class="card-title" id="formTitle">Add Employee</div>
+    <input type="hidden" id="empId">
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="name" placeholder="e.g. Ravi Kumar">
+    </div>
+    <div class="form-group">
+      <label>Role / Designation</label>
+      <input type="text" id="role" placeholder="e.g. Software Engineer">
+    </div>
+    <div class="form-group">
+      <label>Salary (₹)</label>
+      <input type="number" id="salary" placeholder="e.g. 55000" inputmode="numeric">
+    </div>
+
+    <button class="btn-save" id="saveBtn" onclick="saveEmployee('desktop')">＋ Add Employee</button>
+    <button class="btn-cancel" id="cancelBtn" onclick="cancelEdit()">✕ Cancel Edit</button>
+  </div>
+
+  <!-- List Card -->
+  <div class="card">
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label">Total Employees</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="statAvg">₹0</div>
+        <div class="stat-label">Avg Salary</div>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search by name or role…" oninput="renderList()">
+    </div>
+
+    <!-- Desktop table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Role</th><th>Salary</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="employeeTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="emp-cards" id="empCards"></div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">📋</div>
+      <p>No employees yet. Tap ＋ to add one!</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openModal()">
+  <span>＋</span> Add
+</button>
+
+<!-- Mobile Bottom Sheet -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="card-title" id="modalTitle">Add Employee</div>
+    <input type="hidden" id="empIdM">
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="nameM" placeholder="e.g. Ravi Kumar">
+    </div>
+    <div class="form-group">
+      <label>Role / Designation</label>
+      <input type="text" id="roleM" placeholder="e.g. Software Engineer">
+    </div>
+    <div class="form-group">
+      <label>Salary (₹)</label>
+      <input type="number" id="salaryM" placeholder="e.g. 55000" inputmode="numeric">
+    </div>
+
+    <button class="btn-save" id="saveBtnM" onclick="saveEmployee('mobile')">＋ Add Employee</button>
+    <button class="btn-cancel show" onclick="closeModal()">✕ Cancel</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let employees = JSON.parse(localStorage.getItem("employees")) || [];
+
+  function showToast(msg, color = '#00d4aa') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderLeftColor = color;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function updateStats() {
+    const total = employees.length;
+    const avg = total ? Math.round(employees.reduce((s, e) => s + Number(e.salary), 0) / total) : 0;
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statAvg').textContent = '₹' + avg.toLocaleString('en-IN');
+    document.getElementById('countBadge').textContent = total + ' Employee' + (total !== 1 ? 's' : '');
+  }
+
+  function esc(s) { return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function renderList() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const tbody = document.getElementById('employeeTable');
+    const cards = document.getElementById('empCards');
+    const empty = document.getElementById('emptyState');
+    const filtered = employees.filter(e =>
+      e.name.toLowerCase().includes(q) || e.role.toLowerCase().includes(q)
+    );
+
+    tbody.innerHTML = '';
+    cards.innerHTML = '';
+    empty.style.display = filtered.length ? 'none' : 'block';
+
+    filtered.forEach((emp, fi) => {
+      const ri = employees.indexOf(emp);
+
+      // Desktop row
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><span class="id-badge">${fi+1}</span></td>
+        <td><strong>${esc(emp.name)}</strong></td>
+        <td><span class="role-chip">${esc(emp.role)}</span></td>
+        <td><span class="salary-text">₹${Number(emp.salary).toLocaleString('en-IN')}</span></td>
+        <td><div class="actions">
+          <button class="btn-edit" onclick="editEmployee(${ri})">✏ Edit</button>
+          <button class="btn-delete" onclick="deleteEmployee(${ri})">🗑</button>
+        </div></td>`;
+      tbody.appendChild(row);
+
+      // Mobile card
+      const card = document.createElement('div');
+      card.className = 'emp-card';
+      card.innerHTML = `
+        <div class="emp-card-left">
+          <div class="emp-card-num">Employee #${fi+1}</div>
+          <div class="emp-card-name">${esc(emp.name)}</div>
+          <div class="emp-card-meta">
+            <span class="role-chip">${esc(emp.role)}</span>
+            <span class="emp-card-salary">₹${Number(emp.salary).toLocaleString('en-IN')}</span>
+          </div>
+        </div>
+        <div class="emp-card-actions">
+          <button class="btn-edit" onclick="editEmployee(${ri})">✏ Edit</button>
+          <button class="btn-delete" onclick="deleteEmployee(${ri})">🗑 Delete</button>
+        </div>`;
+      cards.appendChild(card);
+    });
+
+    updateStats();
+  }
+
+  function saveEmployee(mode) {
+    const s = mode === 'mobile' ? 'M' : '';
+    const id     = document.getElementById('empId'   + s).value;
+    const name   = document.getElementById('name'    + s).value.trim();
+    const role   = document.getElementById('role'    + s).value.trim();
+    const salary = document.getElementById('salary'  + s).value.trim();
+
+    if (!name || !role || !salary) { showToast('⚠ Fill all fields.', '#ff6584'); return; }
+
+    if (id === '') {
+      employees.push({ name, role, salary });
+      showToast('✓ Employee added!');
+    } else {
+      employees[id] = { name, role, salary };
+      showToast('✓ Employee updated!', '#f59e0b');
+    }
+
+    localStorage.setItem('employees', JSON.stringify(employees));
+    clearForm('desktop');
+    clearForm('mobile');
+    if (mode === 'mobile') closeModal();
+    renderList();
+  }
+
+  function editEmployee(index) {
+    const emp = employees[index];
+    ['desktop','mobile'].forEach(m => {
+      const s = m === 'mobile' ? 'M' : '';
+      document.getElementById('empId'  + s).value = index;
+      document.getElementById('name'   + s).value = emp.name;
+      document.getElementById('role'   + s).value = emp.role;
+      document.getElementById('salary' + s).value = emp.salary;
+    });
+    // Desktop UI
+    document.getElementById('formTitle').textContent = 'Edit Employee';
+    document.getElementById('saveBtn').textContent   = '✓ Update Employee';
+    document.getElementById('saveBtn').classList.add('editing');
+    document.getElementById('cancelBtn').classList.add('show');
+    // Mobile UI
+    document.getElementById('modalTitle').textContent = 'Edit Employee';
+    document.getElementById('saveBtnM').textContent   = '✓ Update Employee';
+    document.getElementById('saveBtnM').classList.add('editing');
+
+    if (window.innerWidth <= 600) {
+      openModal(true);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function cancelEdit() {
+    clearForm('desktop');
+    showToast('Edit cancelled.', '#7a7a96');
+  }
+
+  function deleteEmployee(index) {
+    if (confirm(`Delete "${employees[index].name}"?`)) {
+      employees.splice(index, 1);
+      localStorage.setItem('employees', JSON.stringify(employees));
+      renderList();
+      showToast('🗑 Deleted.', '#ff6584');
+    }
+  }
+
+  function clearForm(mode) {
+    const s = mode === 'mobile' ? 'M' : '';
+    ['empId','name','role','salary'].forEach(id => document.getElementById(id+s).value = '');
+    if (mode === 'desktop') {
+      document.getElementById('formTitle').textContent = 'Add Employee';
+      document.getElementById('saveBtn').textContent   = '＋ Add Employee';
+      document.getElementById('saveBtn').classList.remove('editing');
+      document.getElementById('cancelBtn').classList.remove('show');
+    } else {
+      document.getElementById('modalTitle').textContent = 'Add Employee';
+      document.getElementById('saveBtnM').textContent   = '＋ Add Employee';
+      document.getElementById('saveBtnM').classList.remove('editing');
+    }
+  }
+
+  function openModal(isEdit = false) {
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (!isEdit) clearForm('mobile');
+    setTimeout(() => document.getElementById('nameM').focus(), 350);
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+    clearForm('mobile');
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  window.onload = renderList;
+</script>
+
+</body>
+</html>
